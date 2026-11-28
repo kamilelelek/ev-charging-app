@@ -1,1 +1,12 @@
-services: { }
+name: ev-app
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: evdb
+      POSTGRES_USER: ev
+      POSTGRES_PASSWORD: ev
+    ports:
+      - "5433:5432"
+
