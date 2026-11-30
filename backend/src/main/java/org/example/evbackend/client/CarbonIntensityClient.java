@@ -5,13 +5,15 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
-import java.time.LocalDate;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 @Component
 public class CarbonIntensityClient {
-    public static final DateTimeFormatter FORMATTER= DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm'Z'");
+    private static final DateTimeFormatter API_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mmX")
+            .withZone(ZoneOffset.UTC);
     private final RestClient restClient;
 
     public CarbonIntensityClient(@Value("${carbon.intensity.base.url}") String baseUrl) {
@@ -20,10 +22,10 @@ public class CarbonIntensityClient {
                 .defaultHeader("Accept", "application/json")
                 .build();
     }
-    public List<GenerationInterval> getEnergyForNextDays (LocalDate from, LocalDate to){
+    public List<GenerationInterval> getGenerationMix(Instant from, Instant to){
         CarbonIntensityResponse carbonIntensityResponse;
-        String fromParam= from.atStartOfDay().format(FORMATTER);
-        String toParam= to.atTime(23,30).format(FORMATTER);
+        String fromParam= API_FORMAT.format(from);
+        String toParam= API_FORMAT.format(to);
         try{
             carbonIntensityResponse = restClient.get()
                     .uri("/generation/"+ fromParam+ "/"+ toParam)
