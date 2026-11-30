@@ -32,10 +32,12 @@ public class CarbonIntensityClient {
     }
 
     public List<GenerationInterval> getEnergyMix(Instant from, Instant to) {
+        // URI template variables would encode ':' as %3A, which the API rejects
+        String path = "/generation/" + API_FORMAT.format(from) + "/" + API_FORMAT.format(to);
         CarbonIntensityResponse response;
         try {
             response = restClient.get()
-                    .uri("/generation/{from}/{to}", API_FORMAT.format(from), API_FORMAT.format(to))
+                    .uri(path)
                     .retrieve()
                     .body(CarbonIntensityResponse.class);
         } catch (RestClientException e) {
