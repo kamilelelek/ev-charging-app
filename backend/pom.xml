@@ -150,6 +150,14 @@
                     </execution>
                 </executions>
             </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <!-- non-UK zone, so tests fail if any code depends on the server's default zone -->
+                    <argLine>-Duser.timezone=America/Toronto</argLine>
+                </configuration>
+            </plugin>
         </plugins>
     </build>
 
