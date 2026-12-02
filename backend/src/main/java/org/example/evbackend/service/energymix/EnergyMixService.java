@@ -1,11 +1,11 @@
-package org.example.evbackend.service;
+package org.example.evbackend.service.energymix;
 
 import org.example.evbackend.client.CarbonIntensityClient;
 import org.example.evbackend.client.GenerationInterval;
-import org.example.evbackend.dto.ChargingOptimalWindowDto;
-import org.example.evbackend.dto.DailyMixDto;
+import org.example.evbackend.dto.energymix.ChargingOptimalWindowDto;
+import org.example.evbackend.dto.energymix.DailyMixDto;
 import org.example.evbackend.exception.InsufficientForecastDataException;
-import org.example.evbackend.mapper.DailyMixMapper;
+import org.example.evbackend.mapper.energymix.DailyMixMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 

@@ -1,7 +1,7 @@
-package org.example.evbackend.controller;
+package org.example.evbackend.controller.energymix;
 
 import org.example.evbackend.exception.InsufficientForecastDataException;
-import org.example.evbackend.service.EnergyMixService;
+import org.example.evbackend.service.energymix.EnergyMixService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;

@@ -1,4 +1,4 @@
-package org.example.evbackend.model;
+package org.example.evbackend.model.energymix;
 
 import java.util.Arrays;
 import java.util.Set;

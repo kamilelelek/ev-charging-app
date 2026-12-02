@@ -1,4 +1,4 @@
-package org.example.evbackend.model.chargers;
+package org.example.evbackend.model.charger;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

@@ -1,7 +1,7 @@
-package org.example.evbackend.controller;
+package org.example.evbackend.controller.energymix;
 
-import org.example.evbackend.dto.DailyMixDto;
-import org.example.evbackend.service.EnergyMixService;
+import org.example.evbackend.dto.energymix.DailyMixDto;
+import org.example.evbackend.service.energymix.EnergyMixService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;

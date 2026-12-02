@@ -1,6 +1,6 @@
-package org.example.evbackend.repository;
+package org.example.evbackend.repository.charger;
 
-import org.example.evbackend.model.chargers.Charger;
+import org.example.evbackend.model.charger.Charger;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface ChargerRepository extends JpaRepository<Charger, Long> {

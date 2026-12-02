@@ -1,4 +1,4 @@
-package org.example.evbackend.service;
+package org.example.evbackend.service.energymix;
 
 import org.example.evbackend.client.FuelPercentage;
 import org.example.evbackend.client.GenerationInterval;

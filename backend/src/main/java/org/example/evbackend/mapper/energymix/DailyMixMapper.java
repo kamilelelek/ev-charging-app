@@ -1,7 +1,7 @@
-package org.example.evbackend.mapper;
+package org.example.evbackend.mapper.energymix;
 
-import org.example.evbackend.dto.DailyMixDto;
-import org.example.evbackend.dto.FuelShareDto;
+import org.example.evbackend.dto.energymix.DailyMixDto;
+import org.example.evbackend.dto.energymix.FuelShareDto;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;

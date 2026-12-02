@@ -1,8 +1,8 @@
-package org.example.evbackend.service;
+package org.example.evbackend.service.energymix;
 
 import org.example.evbackend.client.FuelPercentage;
 import org.example.evbackend.client.GenerationInterval;
-import org.example.evbackend.model.CleanEnergySource;
+import org.example.evbackend.model.energymix.CleanEnergySource;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
