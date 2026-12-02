@@ -1,9 +1,9 @@
-package org.example.evbackend.controller;
+package org.example.evbackend.controller.energymix;
 
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
-import org.example.evbackend.dto.ChargingOptimalWindowDto;
-import org.example.evbackend.service.EnergyMixService;
+import org.example.evbackend.dto.energymix.ChargingOptimalWindowDto;
+import org.example.evbackend.service.energymix.EnergyMixService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;

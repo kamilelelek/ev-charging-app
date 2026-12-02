@@ -1,7 +1,7 @@
-package org.example.evbackend.controller;
+package org.example.evbackend.controller.energymix;
 
 import org.example.evbackend.client.ExternalApiException;
-import org.example.evbackend.service.EnergyMixService;
+import org.example.evbackend.service.energymix.EnergyMixService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;

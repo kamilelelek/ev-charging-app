@@ -1,4 +1,4 @@
-package org.example.evbackend.dto;
+package org.example.evbackend.dto.energymix;
 
 import java.time.Instant;
 
