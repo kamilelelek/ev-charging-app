@@ -3,6 +3,7 @@ CREATE EXTENSION IF NOT EXISTS btree_gist;
 CREATE TABLE reservations (
     id           BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     charger_id   BIGINT      NOT NULL REFERENCES chargers (id),
+    client_token UUID        NOT NULL,
     start_time   TIMESTAMPTZ NOT NULL,
     end_time     TIMESTAMPTZ NOT NULL,
     status       VARCHAR(10) NOT NULL DEFAULT 'ACTIVE' CHECK (status IN ('ACTIVE', 'CANCELLED')),
@@ -19,3 +20,4 @@ CREATE TABLE reservations (
 );
 
 CREATE INDEX idx_reservations_charger_start ON reservations (charger_id, start_time);
+CREATE INDEX idx_reservations_client_token_start ON reservations (client_token, start_time);

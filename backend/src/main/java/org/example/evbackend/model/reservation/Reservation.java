@@ -21,6 +21,7 @@ import org.example.evbackend.exception.ReservationAlreadyStartedException;
 import org.example.evbackend.model.charger.Charger;
 
 import java.time.Instant;
+import java.util.UUID;
 
 @Entity
 @Table(name = "reservations")
@@ -37,6 +38,9 @@ public class Reservation {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "charger_id")
     private Charger charger;
+
+    @Column(updatable = false)
+    private UUID clientToken;
 
     private Instant startTime;
 

@@ -20,6 +20,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 public class ReservationService {
@@ -41,7 +42,7 @@ public class ReservationService {
     }
 
     @Transactional
-    public ReservationDto createReservation(CreateReservationRequest request) {
+    public ReservationDto createReservation(CreateReservationRequest request, UUID clientToken) {
         Instant start = request.start();
         Instant end = start.plus(request.hours(), ChronoUnit.HOURS);
         validateStart(start);
@@ -53,6 +54,7 @@ public class ReservationService {
 
         Reservation reservation = Reservation.builder()
                 .charger(charger)
+                .clientToken(clientToken)
                 .startTime(start)
                 .endTime(end)
                 .build();
@@ -61,11 +63,18 @@ public class ReservationService {
     }
 
     @Transactional
-    public ReservationDto cancelReservation(Long reservationId) {
-        Reservation reservation = reservationRepository.findById(reservationId)
+    public ReservationDto cancelReservation(Long reservationId, UUID clientToken) {
+        Reservation reservation = reservationRepository.findByIdAndClientToken(reservationId, clientToken)
                 .orElseThrow(() -> new ReservationNotFoundException(reservationId));
         reservation.cancel(clock.instant());
         return reservationMapper.toReservationDto(reservation);
+    }
+
+    @Transactional(readOnly = true)
+    public List<ReservationDto> getClientReservations(UUID clientToken) {
+        return reservationRepository.findByClientTokenOrderByStartTime(clientToken).stream()
+                .map(reservationMapper::toReservationDto)
+                .toList();
     }
 
     @Transactional(readOnly = true)

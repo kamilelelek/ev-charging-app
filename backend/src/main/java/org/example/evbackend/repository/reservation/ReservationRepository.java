@@ -7,8 +7,14 @@ import org.springframework.data.repository.query.Param;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 public interface ReservationRepository extends JpaRepository<Reservation, Long> {
+
+    Optional<Reservation> findByIdAndClientToken(Long id, UUID clientToken);
+
+    List<Reservation> findByClientTokenOrderByStartTime(UUID clientToken);
 
     @Query("""
             SELECT r FROM Reservation r

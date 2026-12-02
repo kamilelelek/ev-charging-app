@@ -3,6 +3,7 @@ package org.example.evbackend;
 import org.example.evbackend.dto.reservation.CreateReservationRequest;
 import org.example.evbackend.model.charger.Charger;
 import org.example.evbackend.model.reservation.Reservation;
+import org.example.evbackend.model.reservation.ReservationStatus;
 import org.example.evbackend.repository.charger.ChargerRepository;
 import org.example.evbackend.repository.reservation.ReservationRepository;
 import org.example.evbackend.service.reservation.ReservationService;
@@ -26,6 +27,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -33,6 +35,7 @@ import java.util.concurrent.Future;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.example.evbackend.controller.reservation.ReservationController.CLIENT_TOKEN_HEADER;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -47,6 +50,8 @@ class ReservationIntegrationTest {
     // ids from V2__insert_chargers.sql
     private static final long PUBLIC_CHARGER_ID = 1L;
     private static final long PRIVATE_CHARGER_ID = 4L;
+    private static final UUID CLIENT = UUID.randomUUID();
+    private static final UUID OTHER_CLIENT = UUID.randomUUID();
 
     @Autowired
     private MockMvc mockMvc;
@@ -92,7 +97,7 @@ class ReservationIntegrationTest {
         Long reservationId = reservationRepository.findAll().getFirst().getId();
 
         // when
-        mockMvc.perform(post("/api/reservations/{id}/cancel", reservationId))
+        cancel(reservationId, CLIENT)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("CANCELLED"));
 
@@ -105,6 +110,41 @@ class ReservationIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(1)))
                 .andExpect(jsonPath("$[0].status").value("ACTIVE"));
+    }
+
+    @Test
+    void listsOnlyTheClientsOwnReservations() throws Exception {
+        // given
+        reserve(PUBLIC_CHARGER_ID, "2030-01-01T10:00:00Z", 1, CLIENT).andExpect(status().isCreated());
+        reserve(PUBLIC_CHARGER_ID, "2030-01-01T12:00:00Z", 1, OTHER_CLIENT).andExpect(status().isCreated());
+
+        // when & then
+        mockMvc.perform(get("/api/reservations/mine").header(CLIENT_TOKEN_HEADER, CLIENT))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].start").value("2030-01-01T10:00:00Z"));
+    }
+
+    @Test
+    void doesNotLetAnotherClientCancelTheReservation() throws Exception {
+        // given
+        reserve(PUBLIC_CHARGER_ID, "2030-01-01T10:00:00Z", 1, CLIENT).andExpect(status().isCreated());
+        Long reservationId = reservationRepository.findAll().getFirst().getId();
+
+        // when & then
+        cancel(reservationId, OTHER_CLIENT).andExpect(status().isNotFound());
+        assertThat(reservationRepository.findById(reservationId).orElseThrow().getStatus())
+                .isEqualTo(ReservationStatus.ACTIVE);
+    }
+
+    @Test
+    void rejectsReservationWithoutClientToken() throws Exception {
+        // when & then
+        mockMvc.perform(post("/api/reservations")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(reservationJson(PUBLIC_CHARGER_ID, "2030-01-01T10:00:00Z", 1)))
+                .andExpect(status().isBadRequest());
+        assertThat(reservationRepository.count()).isZero();
     }
 
     @Test
@@ -161,17 +201,31 @@ class ReservationIntegrationTest {
     }
 
     private ResultActions reserve(long chargerId, String start, int hours) throws Exception {
+        return reserve(chargerId, start, hours, CLIENT);
+    }
+
+    private ResultActions reserve(long chargerId, String start, int hours, UUID client) throws Exception {
         return mockMvc.perform(post("/api/reservations")
+                .header(CLIENT_TOKEN_HEADER, client)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                        {"chargerId": %d, "start": "%s", "hours": %d}
-                        """.formatted(chargerId, start, hours)));
+                .content(reservationJson(chargerId, start, hours)));
+    }
+
+    private ResultActions cancel(Long reservationId, UUID client) throws Exception {
+        return mockMvc.perform(post("/api/reservations/{id}/cancel", reservationId)
+                .header(CLIENT_TOKEN_HEADER, client));
+    }
+
+    private static String reservationJson(long chargerId, String start, int hours) {
+        return """
+                {"chargerId": %d, "start": "%s", "hours": %d}
+                """.formatted(chargerId, start, hours);
     }
 
     private String reserveConcurrently(CreateReservationRequest request, CyclicBarrier bothReady) throws Exception {
         bothReady.await();
         try {
-            reservationService.createReservation(request);
+            reservationService.createReservation(request, CLIENT);
             return "CREATED";
         } catch (RuntimeException e) {
             return e.getClass().getSimpleName();
@@ -189,6 +243,7 @@ class ReservationIntegrationTest {
     private static Reservation reservation(Charger charger, String start, String end) {
         return Reservation.builder()
                 .charger(charger)
+                .clientToken(CLIENT)
                 .startTime(Instant.parse(start))
                 .endTime(Instant.parse(end))
                 .build();

@@ -24,11 +24,13 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
 import static org.mockito.Mockito.never;
@@ -37,6 +39,7 @@ import static org.mockito.Mockito.never;
 class ReservationServiceTest {
     private static final Instant NOW = Instant.parse("2030-01-01T08:15:00Z");
     private static final Long CHARGER_ID = 1L;
+    private static final UUID CLIENT_TOKEN = UUID.randomUUID();
 
     @Mock
     private ReservationRepository reservationRepository;
@@ -62,20 +65,23 @@ class ReservationServiceTest {
         given(reservationRepository.save(any(Reservation.class))).willAnswer(invocation -> invocation.getArgument(0));
 
         // when
-        ReservationDto result = service.createReservation(new CreateReservationRequest(CHARGER_ID, start, 3));
+        ReservationDto result = service.createReservation(
+                new CreateReservationRequest(CHARGER_ID, start, 3), CLIENT_TOKEN);
 
         // then
         assertThat(result.chargerId()).isEqualTo(CHARGER_ID);
         assertThat(result.start()).isEqualTo(start);
         assertThat(result.end()).isEqualTo(Instant.parse("2030-01-01T13:00:00Z"));
         assertThat(result.status()).isEqualTo(ReservationStatus.ACTIVE);
+        then(reservationRepository).should().save(argThat(saved -> CLIENT_TOKEN.equals(saved.getClientToken())));
     }
 
     @ParameterizedTest(name = "start {0}")
     @ValueSource(strings = {"2030-01-01T10:30:00Z", "2030-01-01T10:00:01Z"})
     void rejectsStartNotOnFullHourBeforeTouchingTheDatabase(Instant start) {
         // when & then
-        assertThatThrownBy(() -> service.createReservation(new CreateReservationRequest(CHARGER_ID, start, 1)))
+        assertThatThrownBy(() -> service.createReservation(
+                new CreateReservationRequest(CHARGER_ID, start, 1), CLIENT_TOKEN))
                 .isInstanceOf(ReservationNotOnFullHourException.class);
 
         then(chargerService).should(never()).lockReservableCharger(anyLong());
@@ -88,7 +94,7 @@ class ReservationServiceTest {
 
         // when & then
         assertThatThrownBy(() -> service.createReservation(
-                new CreateReservationRequest(CHARGER_ID, startOfCurrentHour, 1)))
+                new CreateReservationRequest(CHARGER_ID, startOfCurrentHour, 1), CLIENT_TOKEN))
                 .isInstanceOf(ReservationInPastException.class);
     }
 
@@ -100,7 +106,8 @@ class ReservationServiceTest {
         given(reservationRepository.existsActiveOverlap(any(), any(), any())).willReturn(true);
 
         // when & then
-        assertThatThrownBy(() -> service.createReservation(new CreateReservationRequest(CHARGER_ID, start, 2)))
+        assertThatThrownBy(() -> service.createReservation(
+                new CreateReservationRequest(CHARGER_ID, start, 2), CLIENT_TOKEN))
                 .isInstanceOf(ReservationConflictException.class);
 
         then(reservationRepository).should(never()).save(any());
