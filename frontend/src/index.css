@@ -316,11 +316,6 @@ h3 {
   font-size: 0.9375rem;
 }
 
-.day-card__date {
-  font-size: 0.875rem;
-  color: var(--color-muted);
-}
-
 .day-card__value {
   margin-top: 0.75rem;
   font-size: 2rem;

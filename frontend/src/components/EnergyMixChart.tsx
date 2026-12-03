@@ -1,7 +1,7 @@
 import { Bar, BarChart, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { DailyMix } from '../api/types';
 import { FUEL_COLORS, FUEL_ORDER, formatPercent, fuelLabel } from '../utils/energy';
-import { relativeDayLabel } from '../utils/time';
+import { formatCalendarDate } from '../utils/time';
 
 interface EnergyMixChartProps {
   days: DailyMix[];
@@ -13,8 +13,8 @@ const AXIS_COLOR = '#63696b';
 const LINE_COLOR = '#e3e6e4';
 
 function toChartRows(days: DailyMix[]): ChartRow[] {
-  return days.map((day, index) => {
-    const row: ChartRow = { day: relativeDayLabel(index) };
+  return days.map((day) => {
+    const row: ChartRow = { day: formatCalendarDate(day.date) };
     for (const share of day.averageFuelMix) {
       row[share.fuel] = share.percentage;
     }
@@ -49,13 +49,15 @@ export function EnergyMixChart({ days }: EnergyMixChartProps) {
           <YAxis
             type="category"
             dataKey="day"
-            width={130}
+            width={90}
             tick={{ fill: '#15191a' }}
             axisLine={false}
             tickLine={false}
           />
           <Tooltip
             cursor={{ fill: '#f7f8f7' }}
+            itemSorter={(item) => FUEL_ORDER.indexOf(String(item.dataKey))}
+            itemStyle={{ color: '#15191a', padding: 0 }}
             formatter={(value, name) => [formatPercent(Number(value)), fuelLabel(String(name))]}
             contentStyle={{ border: `1px solid ${LINE_COLOR}`, borderRadius: 6, boxShadow: 'none', fontSize: 13 }}
           />
