@@ -6,6 +6,7 @@ import org.example.evbackend.exception.InvalidDateRangeException;
 import org.example.evbackend.exception.ReservationConflictException;
 import org.example.evbackend.exception.ReservationInPastException;
 import org.example.evbackend.exception.ReservationNotOnFullHourException;
+import org.example.evbackend.exception.ReservationTooFarAheadException;
 import org.example.evbackend.mapper.reservation.ReservationMapper;
 import org.example.evbackend.model.charger.Charger;
 import org.example.evbackend.model.reservation.Reservation;
@@ -23,6 +24,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.UUID;
 
@@ -40,6 +42,8 @@ class ReservationServiceTest {
     private static final Instant NOW = Instant.parse("2030-01-01T08:15:00Z");
     private static final Long CHARGER_ID = 1L;
     private static final UUID CLIENT_TOKEN = UUID.randomUUID();
+    private static final ZoneId UK = ZoneId.of("Europe/London");
+    private static final int MAX_DAYS_AHEAD = 7;
 
     @Mock
     private ReservationRepository reservationRepository;
@@ -51,8 +55,12 @@ class ReservationServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new ReservationService(reservationRepository, chargerService, new ReservationMapper(),
-                Clock.fixed(NOW, ZoneOffset.UTC));
+        service = serviceAt(NOW);
+    }
+
+    private ReservationService serviceAt(Instant now) {
+        return new ReservationService(reservationRepository, chargerService, new ReservationMapper(),
+                Clock.fixed(now, ZoneOffset.UTC), UK, MAX_DAYS_AHEAD);
     }
 
     @Test
@@ -96,6 +104,42 @@ class ReservationServiceTest {
         assertThatThrownBy(() -> service.createReservation(
                 new CreateReservationRequest(CHARGER_ID, startOfCurrentHour, 1), CLIENT_TOKEN))
                 .isInstanceOf(ReservationInPastException.class);
+    }
+
+    @ParameterizedTest(name = "now {0}, start {1}")
+    @CsvSource({
+            "2030-01-01T08:15:00Z, 2030-01-08T23:00:00Z",
+            "2030-07-01T08:15:00Z, 2030-07-08T22:00:00Z"
+    })
+    void acceptsStartOnTheLastBookableUkDay(Instant now, Instant start) {
+        // given
+        ReservationService serviceNow = serviceAt(now);
+        given(chargerService.lockReservableCharger(CHARGER_ID)).willReturn(Charger.builder().id(CHARGER_ID).build());
+        given(reservationRepository.save(any(Reservation.class))).willAnswer(invocation -> invocation.getArgument(0));
+
+        // when
+        ReservationDto result = serviceNow.createReservation(
+                new CreateReservationRequest(CHARGER_ID, start, 1), CLIENT_TOKEN);
+
+        // then
+        assertThat(result.start()).isEqualTo(start);
+    }
+
+    @ParameterizedTest(name = "now {0}, start {1}")
+    @CsvSource({
+            "2030-01-01T08:15:00Z, 2030-01-09T00:00:00Z",
+            "2030-07-01T08:15:00Z, 2030-07-08T23:00:00Z"
+    })
+    void rejectsStartAfterTheLastBookableUkDayBeforeTouchingTheDatabase(Instant now, Instant start) {
+        // given
+        ReservationService serviceNow = serviceAt(now);
+
+        // when & then
+        assertThatThrownBy(() -> serviceNow.createReservation(
+                new CreateReservationRequest(CHARGER_ID, start, 1), CLIENT_TOKEN))
+                .isInstanceOf(ReservationTooFarAheadException.class);
+
+        then(chargerService).should(never()).lockReservableCharger(anyLong());
     }
 
     @Test

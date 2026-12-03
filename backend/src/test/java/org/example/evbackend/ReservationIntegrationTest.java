@@ -155,6 +155,16 @@ class ReservationIntegrationTest {
                 .andExpect(jsonPath("$.detail").value("Charger 4 is private and cannot be reserved"));
     }
 
+    @Test
+    void rejectsReservationMoreThanAWeekAhead() throws Exception {
+        // when & then
+        reserve(PUBLIC_CHARGER_ID, "2030-01-09T00:00:00Z", 1)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value(
+                        "Reservation start 2030-01-09T00:00:00Z is too far ahead, the latest bookable day is 2030-01-08"));
+        assertThat(reservationRepository.count()).isZero();
+    }
+
     @ParameterizedTest(name = "hours {0}")
     @ValueSource(ints = {0, 7})
     void rejectsDurationOutsideOneToSixHours(int hours) throws Exception {
