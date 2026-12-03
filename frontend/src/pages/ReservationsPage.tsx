@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import type { Reservation } from '../api/types';
 import { ChargerCalendar } from '../components/ChargerCalendar';
 import { ChargerPicker } from '../components/ChargerPicker';
 import { MyReservations } from '../components/MyReservations';
@@ -8,6 +9,8 @@ import { useChargerReservations } from '../hooks/useChargerReservations';
 import { useChargers } from '../hooks/useChargers';
 import { useCreateReservation } from '../hooks/useCreateReservation';
 import { useMyReservations } from '../hooks/useMyReservations';
+import { downloadTextFile } from '../utils/download';
+import { buildReservationIcs, reservationIcsFileName } from '../utils/ics';
 import { TOO_FAR_AHEAD_MESSAGE } from '../utils/reservationErrors';
 import {
   MAX_DAYS_AHEAD,
@@ -92,6 +95,15 @@ export function ReservationsPage() {
     }
   };
 
+  const handleAddToCalendar = (reservation: Reservation) => {
+    const charger = chargers.data?.find((item) => item.id === reservation.chargerId);
+    downloadTextFile(
+      reservationIcsFileName(reservation),
+      buildReservationIcs(reservation, charger),
+      'text/calendar;charset=utf-8',
+    );
+  };
+
   const submitError = formError ?? createError;
 
   return (
@@ -159,6 +171,7 @@ export function ReservationsPage() {
                 chargers={chargers.data}
                 cancellingId={myReservations.cancellingId}
                 onCancel={handleCancel}
+                onAddToCalendar={handleAddToCalendar}
               />
             )}
           </div>
