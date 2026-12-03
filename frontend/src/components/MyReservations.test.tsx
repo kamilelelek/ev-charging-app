@@ -37,10 +37,11 @@ describe('MyReservations', () => {
 
   it('offers cancelling only for active reservations that have not started yet', () => {
     // when
-    render(<MyReservations reservations={reservations} chargers={chargers} cancellingId={null} onCancel={vi.fn()} />);
+    render(<MyReservations reservations={reservations} chargers={chargers} cancellingId={null} onCancel={vi.fn()} onAddToCalendar={vi.fn()} />);
 
     // then
     expect(screen.getAllByRole('button', { name: 'Cancel' })).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: 'Add to calendar' })).toHaveLength(1);
     expect(screen.getByText('Started or finished')).toBeInTheDocument();
     expect(screen.getByText('Upcoming')).toBeInTheDocument();
     expect(screen.getByText('Cancelled')).toBeInTheDocument();
@@ -49,7 +50,7 @@ describe('MyReservations', () => {
   it('cancels the selected reservation', async () => {
     // given
     const onCancel = vi.fn();
-    render(<MyReservations reservations={reservations} chargers={chargers} cancellingId={null} onCancel={onCancel} />);
+    render(<MyReservations reservations={reservations} chargers={chargers} cancellingId={null} onCancel={onCancel} onAddToCalendar={vi.fn()} />);
 
     // when
     await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
@@ -60,10 +61,30 @@ describe('MyReservations', () => {
 
   it('shows reservation times in UK time with the charger name', () => {
     // when
-    render(<MyReservations reservations={[reservations[1]]} chargers={chargers} cancellingId={null} onCancel={vi.fn()} />);
+    render(<MyReservations reservations={[reservations[1]]} chargers={chargers} cancellingId={null} onCancel={vi.fn()} onAddToCalendar={vi.fn()} />);
 
     // then
     expect(screen.getByText("London King's Cross")).toBeInTheDocument();
     expect(screen.getByText('Fri 4 Dec, 12:00 – Fri 4 Dec, 14:00')).toBeInTheDocument();
+  });
+
+  it('exports the selected reservation to a calendar', async () => {
+    // given
+    const onAddToCalendar = vi.fn();
+    render(
+      <MyReservations
+        reservations={reservations}
+        chargers={chargers}
+        cancellingId={null}
+        onCancel={vi.fn()}
+        onAddToCalendar={onAddToCalendar}
+      />,
+    );
+
+    // when
+    await userEvent.click(screen.getByRole('button', { name: 'Add to calendar' }));
+
+    // then
+    expect(onAddToCalendar).toHaveBeenCalledWith(reservations[1]);
   });
 });
