@@ -56,6 +56,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler({
             ReservationInPastException.class,
             ReservationNotOnFullHourException.class,
+            ReservationTooFarAheadException.class,
             InvalidDateRangeException.class
     })
     public ProblemDetail handleBadRequest(RuntimeException e) {
