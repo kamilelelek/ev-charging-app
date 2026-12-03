@@ -1,9 +1,137 @@
 :root {
+  --color-bg: #f6f8f7;
+  --color-surface: #ffffff;
+  --color-text: #1b2420;
+  --color-muted: #5b6b63;
+  --color-border: #dde5e1;
+  --color-accent: #138a5a;
+  --color-accent-soft: #e3f4ec;
+  --color-danger: #b42318;
+  --color-danger-soft: #fdecea;
+  --radius: 10px;
+  --content-width: 1100px;
+
   font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.5;
+  color: var(--color-text);
+  background: var(--color-bg);
   color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #111614;
+    --color-surface: #1a211e;
+    --color-text: #e6ece9;
+    --color-muted: #9aaba3;
+    --color-border: #2c3632;
+    --color-accent: #3ccf8e;
+    --color-accent-soft: #173327;
+    --color-danger: #f97066;
+    --color-danger-soft: #3a1a17;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
 body {
   margin: 0;
+  min-width: 320px;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+}
+
+.layout {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.header {
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.header__inner {
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: 0.75rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.header__brand {
+  font-weight: 700;
+  font-size: 1.125rem;
+  color: var(--color-accent);
+}
+
+.nav {
+  display: flex;
+  gap: 0.25rem;
+  overflow-x: auto;
+}
+
+.nav__link {
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius);
+  color: var(--color-muted);
+  text-decoration: none;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.nav__link:hover {
+  color: var(--color-text);
+}
+
+.nav__link--active {
+  color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+.main {
+  flex: 1;
+  width: 100%;
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+.page__title {
+  margin: 0 0 0.25rem;
+  font-size: 1.5rem;
+}
+
+.page__lead {
+  margin: 0 0 1.5rem;
+  color: var(--color-muted);
+}
+
+@media (min-width: 720px) {
+  .header__inner {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .main {
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  .page__title {
+    font-size: 2rem;
+  }
 }
