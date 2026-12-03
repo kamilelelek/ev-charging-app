@@ -16,3 +16,20 @@ export function formatCalendarDate(isoDate: string): string {
 export function relativeDayLabel(index: number): string {
   return RELATIVE_DAY_LABELS[index] ?? '';
 }
+
+const ukDateTimeFormat = new Intl.DateTimeFormat('en-GB', {
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+  hour: '2-digit',
+  minute: '2-digit',
+  timeZone: UK_TIME_ZONE,
+});
+
+export function formatUkDateTime(isoInstant: string): string {
+  return ukDateTimeFormat.format(new Date(isoInstant));
+}
+
+export function hoursBetween(startIso: string, endIso: string): number {
+  return (new Date(endIso).getTime() - new Date(startIso).getTime()) / 3_600_000;
+}
