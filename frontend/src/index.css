@@ -135,3 +135,135 @@ h3 {
     font-size: 2rem;
   }
 }
+
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 1rem;
+}
+
+.card__title {
+  margin: 0 0 0.75rem;
+  font-size: 1.125rem;
+}
+
+.note {
+  margin: 0.75rem 0 0;
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  color: var(--color-muted);
+}
+
+.status--error {
+  justify-content: space-between;
+  background: var(--color-danger-soft);
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+
+.button {
+  font: inherit;
+  font-weight: 600;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--color-accent);
+  background: var(--color-accent);
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.button--secondary {
+  background: transparent;
+  color: inherit;
+  border-color: currentColor;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: var(--color-accent);
+  color: #ffffff;
+}
+
+.day-cards {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: 1fr;
+}
+
+.day-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.day-card--cleanest {
+  border: 2px solid var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+.day-card__label {
+  font-weight: 600;
+}
+
+.day-card__date {
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+.day-card__value {
+  margin-top: 0.5rem;
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
+.day-card__caption {
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+.day-card .badge {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+}
+
+.chart {
+  width: 100%;
+  font-size: 0.8125rem;
+}
+
+@media (min-width: 720px) {
+  .day-cards {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
