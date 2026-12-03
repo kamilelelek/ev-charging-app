@@ -1,21 +1,19 @@
-import { useChargers } from './hooks/useChargers';
+import { Navigate, Route, Routes } from 'react-router';
+import { Layout } from './components/Layout';
+import { ChargingWindowPage } from './pages/ChargingWindowPage';
+import { EnergyMixPage } from './pages/EnergyMixPage';
+import { ReservationsPage } from './pages/ReservationsPage';
 
 function App() {
-  const { chargers, loading, error } = useChargers();
-
   return (
-    <main>
-      <h1>EV Charging</h1>
-      {loading && <p>Loading chargers…</p>}
-      {error && <p role="alert">{error}</p>}
-      <ul>
-        {chargers.map((charger) => (
-          <li key={charger.id}>
-            {charger.name}, {charger.city} ({charger.powerKw} kW {charger.currentType})
-          </li>
-        ))}
-      </ul>
-    </main>
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<EnergyMixPage />} />
+        <Route path="charging-window" element={<ChargingWindowPage />} />
+        <Route path="reservations" element={<ReservationsPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Route>
+    </Routes>
   );
 }
 
