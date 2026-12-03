@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatUkDateTime, nextFullHourUkSlot, ukSlotToUtcIso, utcToUkSlot } from './time';
+import { formatUkDateTime, lastBookableUkDay, nextFullHourUkSlot, ukSlotToUtcIso, utcToUkSlot } from './time';
 
 describe('UK time conversion', () => {
   it.each([
@@ -42,5 +42,16 @@ describe('UK time conversion', () => {
 
     // then
     expect(formatted).toContain('10:00');
+  });
+
+  it.each([
+    { now: '2026-12-03T12:00:00Z', expected: '2026-12-10', moment: 'midday in winter' },
+    { now: '2026-07-01T23:30:00Z', expected: '2026-07-09', moment: 'after UK midnight in summer' },
+  ])('allows booking up to seven UK days ahead at $moment', ({ now, expected }) => {
+    // when
+    const lastDay = lastBookableUkDay(new Date(now));
+
+    // then
+    expect(lastDay).toBe(expected);
   });
 });

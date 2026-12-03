@@ -1,11 +1,12 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import { lastBookableUkDay, todayInUk } from '../utils/time';
 import { ReservationForm } from './ReservationForm';
 
 function renderForm(overrides: Partial<Parameters<typeof ReservationForm>[0]> = {}) {
   const props = {
-    slot: { date: '2030-01-01', hour: 10 },
+    slot: { date: todayInUk(), hour: 10 },
     hours: 2,
     onSlotChange: vi.fn(),
     onHoursChange: vi.fn(),
@@ -43,7 +44,7 @@ describe('ReservationForm', () => {
     await userEvent.click(screen.getByLabelText('4 h'));
 
     // then
-    expect(props.onSlotChange).toHaveBeenCalledWith({ date: '2030-01-01', hour: 14 });
+    expect(props.onSlotChange).toHaveBeenCalledWith({ date: todayInUk(), hour: 14 });
     expect(props.onHoursChange).toHaveBeenCalledWith(4);
   });
 
@@ -53,5 +54,15 @@ describe('ReservationForm', () => {
 
     // then
     expect(screen.getByRole('button', { name: 'Booking…' })).toBeDisabled();
+  });
+
+  it('lets the user pick only dates from today up to the last bookable day', () => {
+    // when
+    renderForm();
+
+    // then
+    const dateInput = screen.getByLabelText('Date');
+    expect(dateInput).toHaveAttribute('min', todayInUk());
+    expect(dateInput).toHaveAttribute('max', lastBookableUkDay());
   });
 });
