@@ -6,6 +6,7 @@ interface MyReservationsProps {
   chargers: Charger[];
   cancellingId: number | null;
   onCancel: (id: number) => void;
+  onAddToCalendar: (reservation: Reservation) => void;
 }
 
 type ReservationState = 'upcoming' | 'past' | 'cancelled';
@@ -23,7 +24,13 @@ const STATE_LABELS: Record<ReservationState, string> = {
   cancelled: 'Cancelled',
 };
 
-export function MyReservations({ reservations, chargers, cancellingId, onCancel }: MyReservationsProps) {
+export function MyReservations({
+  reservations,
+  chargers,
+  cancellingId,
+  onCancel,
+  onAddToCalendar,
+}: MyReservationsProps) {
   if (reservations.length === 0) {
     return <p className="note">You have no reservations yet.</p>;
   }
@@ -46,14 +53,23 @@ export function MyReservations({ reservations, chargers, cancellingId, onCancel 
               <span className={`status-pill status-pill--${state}`}>{STATE_LABELS[state]}</span>
             </div>
             {state === 'upcoming' && (
-              <button
-                type="button"
-                className="button button--secondary button--danger"
-                disabled={cancellingId === reservation.id}
-                onClick={() => onCancel(reservation.id)}
-              >
-                {cancellingId === reservation.id ? 'Cancelling…' : 'Cancel'}
-              </button>
+              <div className="reservation-item__actions">
+                <button
+                  type="button"
+                  className="button button--secondary"
+                  onClick={() => onAddToCalendar(reservation)}
+                >
+                  Add to calendar
+                </button>
+                <button
+                  type="button"
+                  className="button button--secondary button--danger"
+                  disabled={cancellingId === reservation.id}
+                  onClick={() => onCancel(reservation.id)}
+                >
+                  {cancellingId === reservation.id ? 'Cancelling…' : 'Cancel'}
+                </button>
+              </div>
             )}
           </li>
         );

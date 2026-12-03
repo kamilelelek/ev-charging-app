@@ -487,6 +487,12 @@ h3 {
   flex-direction: column;
 }
 
+.reservation-item__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
 .reservation-item__charger {
   font-weight: 500;
 }
