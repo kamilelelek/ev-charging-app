@@ -1,6 +1,7 @@
 import { DateTime } from 'luxon';
 
 export const UK_TIME_ZONE = 'Europe/London';
+export const MAX_DAYS_AHEAD = 7;
 
 const calendarDateFormat = new Intl.DateTimeFormat('en-GB', {
   weekday: 'short',
@@ -58,4 +59,12 @@ export function isInFuture(isoInstant: string, now: Date = new Date()): boolean 
 
 export function formatHour(hour: number): string {
   return `${String(hour).padStart(2, '0')}:00`;
+}
+
+export function lastBookableUkDay(now: Date = new Date()): string {
+  return DateTime.fromJSDate(now, { zone: UK_TIME_ZONE }).plus({ days: MAX_DAYS_AHEAD }).toISODate()!;
+}
+
+export function nextIsoDate(isoDate: string): string {
+  return DateTime.fromISO(isoDate, { zone: 'UTC' }).plus({ days: 1 }).toISODate()!;
 }

@@ -8,7 +8,17 @@ import { useChargerReservations } from '../hooks/useChargerReservations';
 import { useChargers } from '../hooks/useChargers';
 import { useCreateReservation } from '../hooks/useCreateReservation';
 import { useMyReservations } from '../hooks/useMyReservations';
-import { formatUkDateTime, isInFuture, nextFullHourUkSlot, ukSlotToUtcIso, utcToUkSlot, type UkSlot } from '../utils/time';
+import { TOO_FAR_AHEAD_MESSAGE } from '../utils/reservationErrors';
+import {
+  MAX_DAYS_AHEAD,
+  formatUkDateTime,
+  isInFuture,
+  lastBookableUkDay,
+  nextFullHourUkSlot,
+  ukSlotToUtcIso,
+  utcToUkSlot,
+  type UkSlot,
+} from '../utils/time';
 
 const DEFAULT_HOURS = 2;
 
@@ -61,6 +71,10 @@ export function ReservationsPage() {
       setFormError('The selected start time is in the past. Choose a time in the future.');
       return;
     }
+    if (slot.date > lastBookableUkDay()) {
+      setFormError(TOO_FAR_AHEAD_MESSAGE);
+      return;
+    }
     const reservation = await create({ chargerId, start, hours });
     if (reservation) {
       setSuccessMessage(
@@ -83,7 +97,9 @@ export function ReservationsPage() {
   return (
     <section className="page">
       <h1 className="page__title">Reservations</h1>
-      <p className="page__lead">Book a charger and manage your reservations. All times are in UK time.</p>
+      <p className="page__lead">
+        Book a charger up to {MAX_DAYS_AHEAD} days ahead and manage your reservations. All times are in UK time.
+      </p>
 
       {chargers.loading && <Loader label="Loading chargers…" />}
       {chargers.error && <ErrorMessage message={chargers.error} onRetry={chargers.reload} />}

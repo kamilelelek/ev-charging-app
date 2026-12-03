@@ -1,5 +1,8 @@
 import { ApiError } from '../api/client';
 import { toErrorMessage } from '../hooks/useAsyncData';
+import { MAX_DAYS_AHEAD } from './time';
+
+export const TOO_FAR_AHEAD_MESSAGE = `You can book a charger at most ${MAX_DAYS_AHEAD} days ahead. Choose an earlier date.`;
 
 export function createReservationErrorMessage(error: unknown): string {
   if (error instanceof ApiError) {
@@ -9,6 +12,9 @@ export function createReservationErrorMessage(error: unknown): string {
     }
     if (error.status === 409) {
       return 'This charger is already booked at the selected time. Choose another time or another charger.';
+    }
+    if (error.status === 400 && detail.includes('too far ahead')) {
+      return TOO_FAR_AHEAD_MESSAGE;
     }
     if (error.status === 400 && detail.includes('past')) {
       return 'The selected start time is in the past. Choose a time in the future.';

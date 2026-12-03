@@ -10,6 +10,10 @@ describe('createReservationErrorMessage', () => {
     },
     { error: new ApiError(409, 'Charger 4 is private and cannot be reserved'), expected: 'private' },
     { error: new ApiError(400, 'Reservation start 2020-01-01T10:00:00Z is in the past'), expected: 'in the past' },
+    {
+      error: new ApiError(400, 'Reservation start 2030-01-09T00:00:00Z is too far ahead, the latest bookable day is 2030-01-08'),
+      expected: 'at most 7 days ahead',
+    },
     { error: new ApiError(400, 'hours: must be less than or equal to 6'), expected: 'hours: must be less than or equal to 6' },
     { error: new Error('boom'), expected: 'Something went wrong' },
   ])('explains "$error.message" to the user', ({ error, expected }) => {

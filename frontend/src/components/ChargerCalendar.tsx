@@ -5,7 +5,7 @@ import enGbLocale from '@fullcalendar/core/locales/en-gb';
 import FullCalendar from '@fullcalendar/react';
 import timeGridPlugin from '@fullcalendar/timegrid';
 import type { Reservation } from '../api/types';
-import { UK_TIME_ZONE } from '../utils/time';
+import { UK_TIME_ZONE, lastBookableUkDay, nextIsoDate, todayInUk } from '../utils/time';
 
 interface ChargerCalendarProps {
   reservations: Reservation[];
@@ -45,6 +45,7 @@ export function ChargerCalendar({ reservations, ownReservationIds, onRangeChange
         initialView="timeGridWeek"
         locale={enGbLocale}
         timeZone={UK_TIME_ZONE}
+        validRange={{ start: todayInUk(), end: nextIsoDate(lastBookableUkDay()) }}
         firstDay={1}
         allDaySlot={false}
         slotDuration="01:00:00"

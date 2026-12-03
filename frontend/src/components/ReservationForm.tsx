@@ -1,5 +1,5 @@
 import type { FormEvent } from 'react';
-import { formatHour, todayInUk, type UkSlot } from '../utils/time';
+import { formatHour, lastBookableUkDay, todayInUk, type UkSlot } from '../utils/time';
 import { HoursPicker } from './HoursPicker';
 
 const HOURS_OF_DAY = Array.from({ length: 24 }, (_, hour) => hour);
@@ -38,6 +38,7 @@ export function ReservationForm({
             type="date"
             required
             min={todayInUk()}
+            max={lastBookableUkDay()}
             value={slot.date}
             onChange={(event) => onSlotChange({ ...slot, date: event.target.value })}
           />
