@@ -1,20 +1,20 @@
 import type { DailyMix } from '../api/types';
 
-export const CLEAN_FUELS = ['wind', 'solar', 'hydro', 'nuclear', 'biomass'];
-const OTHER_FUELS = ['imports', 'gas', 'coal', 'other'];
+export const CLEAN_FUELS = ['wind', 'hydro', 'nuclear', 'biomass', 'solar'];
+const OTHER_FUELS = ['other', 'imports', 'gas', 'coal'];
 
 export const FUEL_ORDER = [...CLEAN_FUELS, ...OTHER_FUELS];
 
 export const FUEL_COLORS: Record<string, string> = {
-  wind: '#2f9e6e',
-  solar: '#e8b931',
-  hydro: '#3a86c8',
-  nuclear: '#8a63d2',
-  biomass: '#7fae4f',
-  imports: '#9aa7b3',
-  gas: '#e07b39',
-  coal: '#5a5a5a',
-  other: '#c2c7cc',
+  wind: '#0f5c38',
+  hydro: '#1b7a4c',
+  nuclear: '#3d9467',
+  biomass: '#74b48b',
+  solar: '#b4d9bf',
+  imports: '#c4c9c6',
+  gas: '#8e9592',
+  coal: '#4d5350',
+  other: '#dfe2e0',
 };
 
 export function isCleanFuel(fuel: string): boolean {

@@ -18,7 +18,7 @@ export function DaySummaryCards({ days, cleanestDate }: DaySummaryCardsProps) {
             <span className="day-card__date">{formatCalendarDate(day.date)}</span>
             <span className="day-card__value">{formatPercent(day.cleanEnergyPercentage)}</span>
             <span className="day-card__caption">clean energy</span>
-            {cleanest && <span className="badge">Cleanest day</span>}
+            {cleanest && <span className="day-card__flag">Cleanest day</span>}
           </li>
         );
       })}

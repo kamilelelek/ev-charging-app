@@ -1,4 +1,4 @@
-import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Bar, BarChart, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { DailyMix } from '../api/types';
 import { FUEL_COLORS, FUEL_ORDER, formatPercent, fuelLabel } from '../utils/energy';
 import { relativeDayLabel } from '../utils/time';
@@ -8,6 +8,9 @@ interface EnergyMixChartProps {
 }
 
 type ChartRow = Record<string, string | number>;
+
+const AXIS_COLOR = '#63696b';
+const LINE_COLOR = '#e3e6e4';
 
 function toChartRows(days: DailyMix[]): ChartRow[] {
   return days.map((day, index) => {
@@ -32,15 +35,38 @@ export function EnergyMixChart({ days }: EnergyMixChartProps) {
 
   return (
     <div className="chart">
-      <ResponsiveContainer width="100%" height={260}>
-        <BarChart data={rows} layout="vertical" margin={{ top: 8, right: 16, bottom: 8, left: 8 }}>
-          <CartesianGrid horizontal={false} strokeOpacity={0.3} />
-          <XAxis type="number" domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} unit="%" />
-          <YAxis type="category" dataKey="day" width={120} />
-          <Tooltip formatter={(value, name) => [formatPercent(Number(value)), fuelLabel(String(name))]} />
-          <Legend itemSorter={null} formatter={(value) => fuelLabel(String(value))} />
+      <ResponsiveContainer width="100%" height={230}>
+        <BarChart data={rows} layout="vertical" barSize={28} margin={{ top: 4, right: 8, bottom: 4, left: 0 }}>
+          <XAxis
+            type="number"
+            domain={[0, 100]}
+            ticks={[0, 25, 50, 75, 100]}
+            unit="%"
+            tick={{ fill: AXIS_COLOR }}
+            axisLine={{ stroke: LINE_COLOR }}
+            tickLine={false}
+          />
+          <YAxis
+            type="category"
+            dataKey="day"
+            width={130}
+            tick={{ fill: '#15191a' }}
+            axisLine={false}
+            tickLine={false}
+          />
+          <Tooltip
+            cursor={{ fill: '#f7f8f7' }}
+            formatter={(value, name) => [formatPercent(Number(value)), fuelLabel(String(name))]}
+            contentStyle={{ border: `1px solid ${LINE_COLOR}`, borderRadius: 6, boxShadow: 'none', fontSize: 13 }}
+          />
+          <Legend
+            itemSorter={null}
+            iconType="square"
+            iconSize={10}
+            formatter={(value) => <span style={{ color: '#15191a' }}>{fuelLabel(String(value))}</span>}
+          />
           {fuels.map((fuel) => (
-            <Bar key={fuel} dataKey={fuel} stackId="mix" fill={FUEL_COLORS[fuel] ?? '#a0a0a0'} />
+            <Bar key={fuel} dataKey={fuel} stackId="mix" fill={FUEL_COLORS[fuel] ?? '#c4c9c6'} stroke="#ffffff" strokeWidth={1} />
           ))}
         </BarChart>
       </ResponsiveContainer>
