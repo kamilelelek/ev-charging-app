@@ -44,15 +44,8 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
 }
 
 async function readErrorMessage(response: Response): Promise<string> {
-  try {
-    const problem = (await response.json()) as ProblemDetail;
-    if (problem.detail) {
-      return problem.detail;
-    }
-  } catch {
-    // body is not a ProblemDetail, fall back to a generic message
-  }
-  return fallbackMessage(response.status);
+  const problem = (await response.json().catch(() => null)) as ProblemDetail | null;
+  return problem?.detail ?? fallbackMessage(response.status);
 }
 
 function fallbackMessage(status: number): string {
